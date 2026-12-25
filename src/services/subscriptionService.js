@@ -1,4 +1,4 @@
-  const Subscription = require("../models/alertSubmodel");
+  const Subscription = require("../models/alertSubModel");
 
 class SubscriptionService {
   async createSubscription(userId, category, latitude, longitude, radius_km) { 
@@ -77,7 +77,7 @@ class SubscriptionService {
   });
 
   if (!subscription) return null;
-  if (!subscription.normalizedCategory) {
+  if (!subscription.category) {
     throw new Error("This is not a category subscription");
   }
    if (subscription.category === normalizedCategory) {

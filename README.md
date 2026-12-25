@@ -2,17 +2,12 @@
 
 API-centric backend platform for smart mobility: checkpoints, road incidents, crowdsourced reports, route estimation, and regional alerts. Built with Express + PostgreSQL, with Swagger documentation and JWT authentication.
 
-### Note
+A team project by four students. See [Developers](#developers).
 
-This README is designed as a practical developer guide for setup, architecture, and API usage.
-
-## 📖 Project Wiki
-
-A structured wiki for this project is available under [docs/wiki/README.md](docs/wiki/README.md). It covers setup, architecture, API usage, GraphQL, performance testing, deployment, and troubleshooting.
+![Swagger page of the Wasel API, running locally with invented data](docs/swagger.png)
 
 ## 📚 Table of Contents
 
-- [Project Wiki](#project-wiki)
 - [Project Overview](#project-overview)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -29,11 +24,11 @@ A structured wiki for this project is available under [docs/wiki/README.md](docs
 - [API Usage Examples](#api-usage-examples)
 - [Folder Structure](#folder-structure)
 - [Deployment](#deployment)
-- [Screenshots and Demo](#screenshots-and-demo)
-- [Developers](#developers)
 - [Security Notes](#security-notes)
+- [Not finished yet](#not-finished-yet)
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
+- [Developers](#developers)
 
 ## 🌍 Project Overview
 
@@ -124,8 +119,18 @@ Then update values in `.env` to match your environment (DB, JWT, and service key
 
 3. Prepare the database:
 
-- This project uses Sequelize models but does not include migrations in this repository.
-- Tables must already exist in PostgreSQL (see table names in `src/models/*.js`).
+Create an empty database, then load the tables:
+
+```bash
+createdb -U postgres wasel_palestine
+psql -U postgres -d wasel_palestine -f database/schema.sql
+```
+
+Sign-up always creates a `CITIZEN`. To make the first admin, sign up normally and then run this once (an admin can give roles to other users through `PUT /api/v1/users/:id`):
+
+```sql
+UPDATE users SET role = 'ADMIN', is_authorized = true WHERE email = 'you@example.com';
+```
 
 4. Start the server:
 
@@ -164,15 +169,7 @@ This repository includes `Dockerfile` and `docker-compose.yml` to run the app wi
 docker compose up --build
 ```
 
-Important port note:
-
-- Current Docker setup exposes `3000:3000`.
-- Default `.env` uses `PORT=4000`.
-
-To make them match, either:
-
-- Set `PORT=3000` in `.env`.
-- Or update `docker-compose.yml` to map port `4000`.
+The API is published on port `4000` and PostgreSQL on port `5433`. Keep `PORT=4000` in `.env`. The compose file does not load `database/schema.sql`, so load it once after the database starts.
 
 ## 📜 Scripts
 
@@ -238,7 +235,7 @@ Base path: `/api/v1`
 ### Users
 
 - `POST /users/signup` - register a user
-- `POST /users/login` - login (route exists but needs wiring to `userController.login`)
+- `POST /users/login` - login
 - `GET /users/myprofile` - (Auth)
 - `PUT /users/:id` - (Auth + ADMIN/CITIZEN)
 - `GET /users` - (Auth + ADMIN/MODERATOR)
@@ -318,7 +315,8 @@ curl -X POST http://localhost:4000/api/v1/reports \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
-    "type": "checkpoint",
+    "title": "Queue at the entrance",
+    "category": "Traffic",
     "description": "Heavy congestion near city entrance",
     "latitude": 31.5,
     "longitude": 34.47
@@ -332,9 +330,9 @@ curl -X POST http://localhost:4000/api/v1/routes/estimate \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{
-    "origin": {"lat": 31.5, "lng": 34.47},
-    "destination": {"lat": 31.51, "lng": 34.49},
-    "avoid": {"checkpoints": true}
+    "from": {"lat": 32.22, "lng": 35.26},
+    "to": {"lat": 31.90, "lng": 35.20},
+    "constraints": {"avoidCheckpointIds": [1]}
   }'
 ```
 
@@ -392,6 +390,13 @@ docker compose logs -f app
 - Do not commit `.env` (it is in `.gitignore`).
 - Use `.env.example` as a starting point.
 - If secrets are leaked (JWT/ORS/Telegram/Email), rotate them immediately.
+
+## 🚧 Not finished yet
+
+- There are no automated tests. The `k6/` scripts measure load only.
+- The Telegram webhook does not check that a request really comes from Telegram.
+- `npm start` uses nodemon, which is meant for development.
+- The audit trail of a report is public by design (`GET /reports/:id/audit`).
 
 ## 🧯 Troubleshooting
 

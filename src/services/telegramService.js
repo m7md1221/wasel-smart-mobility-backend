@@ -6,14 +6,15 @@ class TelegramService extends NotificationService {
     super();
     this.token = process.env.TELEGRAM_BOT_TOKEN;
 
-    if (!this.token) {
-      throw new Error("TELEGRAM_BOT_TOKEN is missing in environment variables");
-    }
-
     this.baseUrl = `https://api.telegram.org/bot${this.token}`;
   }
 
   async send(chatId, message, title = "") {
+    // The bot is optional, so a missing token must not stop the whole API.
+    if (!this.token) {
+      throw new Error("TELEGRAM_BOT_TOKEN is missing in environment variables");
+    }
+
     const text = title ? `*${title}*\n\n${message}` : message;
 
     try {

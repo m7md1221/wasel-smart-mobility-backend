@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 
 async function signup(req, res) {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password } = req.body;
 
     const existingUser = await User.findOne({ where: { email } });
     if (existingUser) {
@@ -17,18 +17,16 @@ async function signup(req, res) {
 
     const salt = await bcryptjs.genSalt(10);
     const hashedPassword = await bcryptjs.hash(password, salt);
-       const finalRole = role || roles.CITIZEN;
- const isAuthorized =
-      finalRole === roles.ADMIN || finalRole === roles.MODERATOR;
+    // Public sign-up always creates a citizen. An admin gives other roles.
     
  
     await User.create({
       name,
       email,
       password: hashedPassword,
-      role: finalRole,
-      is_authorized: isAuthorized,
-      confidence_score:finalRole === roles.CITIZEN ? 50 : 100
+      role: roles.CITIZEN,
+      is_authorized: false,
+      confidence_score: 50
     });
 
     return res.status(201).json({
@@ -195,6 +193,17 @@ async function updateUser(req, res) {
       return res.status(400).json({
         message: "Invalid user ID"
       });
+    }
+
+    // A citizen may change only their own name and e-mail.
+    if (req.user.role !== roles.ADMIN) {
+      const allowed = ["name", "email", "password"];
+      const restricted = Object.keys(req.body).some(key => !allowed.includes(key));
+      if (Number(req.user.userId) !== id || restricted) {
+        return res.status(403).json({
+          message: "Forbidden: You can only change your own name and email"
+        });
+      }
     }
          const user = await User.findByPk(id);
     if (!user) {
