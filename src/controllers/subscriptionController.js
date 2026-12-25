@@ -1,4 +1,4 @@
-const AlertSubscription = require("../models/alertSubmodel");
+const AlertSubscription = require("../models/alertSubModel");
 const SubscriptionService = require("../services/subscriptionService");
 const subscriptionService = new SubscriptionService();
 

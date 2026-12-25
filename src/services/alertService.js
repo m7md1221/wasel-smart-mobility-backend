@@ -1,5 +1,5 @@
 const Alert = require("../models/alertModel");
-const Subscription = require("../models/alertSubmodel");
+const Subscription = require("../models/alertSubModel");
 const { calculateDistance } = require("../../utils/distanceCalculator") ; 
 const Incident = require("../models/incidentsModel"); 
 const Checkpoint = require("../models/checkpointModel"); 

@@ -4,10 +4,10 @@ const authentication = require("../middlewares/auth");
 const authorization = require("../middlewares/rolesAuthorize");
 const validate = require("../middlewares/validateMiddleware");
 const {
-  submitReportValidator,
-  voteValidator,
-  moderationValidator,
-  commentValidator,
+  submitReportSchema,
+  voteSchema,
+  moderationSchema,
+  commentSchema,
 } = require("../validators/reportValidator");
 
 const router = express.Router();
@@ -638,7 +638,7 @@ router.get("/:id/comments", (req, res, next) => {
 router.post(
   "/",
   authentication.checkAuth,
-  validate(submitReportValidator),
+  validate(submitReportSchema),
   (req, res, next) => {
   // #swagger.tags = ['Reports']
     // #swagger.summary = 'Submit a new report'
@@ -749,7 +749,7 @@ router.post(
 router.post(
   "/:id/vote",
   authentication.checkAuth,
-  validate(voteValidator),
+  validate(voteSchema),
   (req, res, next) => {
      // #swagger.tags = ['Reports']
     // #swagger.summary = 'Vote on a report'
@@ -837,7 +837,7 @@ router.post(
 router.post(
   "/:id/comments",
   authentication.checkAuth,
-  validate(commentValidator),
+  validate(commentSchema),
   (req, res, next) => {
  // #swagger.tags = ['Reports']
     // #swagger.summary = 'Add comment to report'
@@ -918,7 +918,7 @@ router.post(
 router.post(
   "/:id/moderate",
   authentication.checkAuth,authorization.authorizeRole("ADMIN", "MODERATOR"),
-  validate(moderationValidator),
+  validate(moderationSchema),
   (req, res, next) => {
  // #swagger.tags = ['Reports']
     // #swagger.summary = 'Moderate a report'

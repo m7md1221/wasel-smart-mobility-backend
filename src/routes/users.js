@@ -272,7 +272,7 @@ router.get("/myprofile", authentication.checkAuth, (req, res, next) => {
         }
       }
 } */
-  return usersController.myProfile(req, res, next);
+  return usersController.showProfile(req, res, next);
 });
 
 //protected routes

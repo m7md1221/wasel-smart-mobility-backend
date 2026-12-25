@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const ctrl = require("../controllers/checkpointController");
+const ctrl = require("../controllers/checkpointcontroller");
 const { checkAuth } = require("../middlewares/auth");
 const { authorizeRole } = require("../middlewares/rolesAuthorize");
 

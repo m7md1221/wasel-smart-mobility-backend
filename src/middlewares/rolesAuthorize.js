@@ -20,4 +20,15 @@ const authorizeRole = (...allowedRoles) => {
   };
 };
 
-module.exports = { authorizeRole };
+// A citizen may only name their own user id, in the URL or in the body.
+const citizenOnlySelf = (req, res, next) => {
+  const target = req.params.userId ?? req.body?.userId;
+  if (req.user?.role === "CITIZEN" && Number(target) !== Number(req.user.userId)) {
+    return res.status(403).json({
+      message: "Forbidden: You can only manage your own subscriptions"
+    });
+  }
+  next();
+};
+
+module.exports = { authorizeRole, citizenOnlySelf };

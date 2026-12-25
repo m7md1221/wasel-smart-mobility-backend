@@ -149,7 +149,7 @@ router.post(
 
 
 //delete all user subscriptions 
- router.delete("/unsubscribeAll/:userId",authorization.authorizeRole("CITIZEN"),(req, res, next) => {
+ router.delete("/unsubscribeAll/:userId",authorization.authorizeRole("CITIZEN"),authorization.citizenOnlySelf,(req, res, next) => {
   // #swagger.tags = ['Alert Subscriptions']
     // #swagger.summary = 'Delete all alert subscriptions'
     // #swagger.description = 'Deletes all alert subscriptions for a specific user.'
@@ -258,7 +258,7 @@ router.post(
   });
 
 // delete user category subscription 
- router.delete("/unsubscribe/category",authorization.authorizeRole("CITIZEN","ADMIN","MODERATOR"),(req, res, next) => {
+ router.delete("/unsubscribe/category",authorization.authorizeRole("CITIZEN","ADMIN","MODERATOR"),authorization.citizenOnlySelf,(req, res, next) => {
      // #swagger.tags = ['Alert Subscriptions']
     // #swagger.summary = 'Delete category subscription'
     // #swagger.description = 'Deletes a specific alert subscription based on user ID and category.'
@@ -371,7 +371,7 @@ router.post(
   });
 
 // delete user location subscription
- router.delete("/unsubscribe/location",authorization.authorizeRole("CITIZEN","ADMIN","MODERATOR"),(req, res, next) => {
+ router.delete("/unsubscribe/location",authorization.authorizeRole("CITIZEN","ADMIN","MODERATOR"),authorization.citizenOnlySelf,(req, res, next) => {
 // #swagger.tags = ['Alert Subscriptions']
     // #swagger.summary = 'Delete location subscription'
     // #swagger.description = 'Deletes a specific alert subscription based on user ID, latitude, longitude, and radius.'
@@ -624,8 +624,7 @@ router.post(
         }
       }
 } */
-     return
-  subController.updateCategorySubscription(req,res,next)});
+     return subController.updateCategorySubscription(req,res,next)});
 
 // update user location subscription
  router.put("/update/location",authorization.authorizeRole("CITIZEN"),validate(updateLocationSubscriptionSchema),(req, res, next) => {
@@ -772,7 +771,7 @@ router.post(
   });
   
 //get user subscriptions 
-router.get("/showSubscriptions/:userId",authorization.authorizeRole("ADMIN","MODERATOR","CITIZEN"),(req, res, next) => {
+router.get("/showSubscriptions/:userId",authorization.authorizeRole("ADMIN","MODERATOR","CITIZEN"),authorization.citizenOnlySelf,(req, res, next) => {
     // #swagger.tags = ['Alert Subscriptions']
     // #swagger.summary = 'Get all alert subscriptions for a specific user'
     // #swagger.description = 'Gets all alert subscriptions for a specific user(Admin and Moderator can view any user subscriptions, Citizen can view their own subscriptions)'
@@ -836,7 +835,6 @@ router.get("/showSubscriptions/:userId",authorization.authorizeRole("ADMIN","MOD
         }
       }
 } */
-    return
- subController.getUserSubscriptions(req,res,next)});
+    return subController.getUserSubscriptions(req,res,next)});
 
 module.exports = router;
